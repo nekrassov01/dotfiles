@@ -1,7 +1,9 @@
 # PR #<number> レビュー
 
 - 対象: <url>
-- ブランチ: `<head>` (origin/<base> との差分)
+- ブランチ: `<head>` → `<base>`
+- 対象 SHA: base `<base-sha>` / head `<head-sha>`
+- 差分: `git diff <base-sha>...<head-sha>`
 - 方法: 静的確認のみ。テストと型チェックはローカルで実行していない
 - 報告範囲: クリティカルな指摘のみ
 
@@ -27,4 +29,4 @@
 
 ## 備考
 
-- <acknowledged risks, out-of-scope defects found in other repositories>
+- <known risks, dependencies on related PRs and merge or deploy order, out-of-scope defects found in other repositories>
