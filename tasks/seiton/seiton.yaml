@@ -3,3 +3,5 @@ rules:
     enabled: false
   deny-inherit-secrets:
     enabled: false
+  unpinned-uses:
+    enabled: false
