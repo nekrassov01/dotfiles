@@ -16,7 +16,7 @@ print_header "Init: git configuration"
 # git default global config path
 git_config_prefix="$HOME/.config/git"
 
-# check: default global git configuration files exist and are symbolic links
+# check: default global git configuration files exist
 for file in config ignore attributes; do
   if [ ! -f "$git_config_prefix/$file" ]; then
     print_warn "Cannot find '$file'"

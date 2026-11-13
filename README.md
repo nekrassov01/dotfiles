@@ -27,9 +27,10 @@ Set up the following in one shot:
 - Claude Code configuration
 - Custom test templates for gotests
 
-## gotests
+## Gotests
 
-The custom test template omits per-case `before` and `after` hooks by default. Enable them when needed:
+The custom test template omits per-case `before` and `after` hooks by default.
+Enable them when needed:
 
 ```sh
 gotests -template_params '{"hooks":true}' [options] PATH ...
