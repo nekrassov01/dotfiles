@@ -87,19 +87,6 @@ if ! brew bundle check --file "$bundle_file" 1>/dev/null; then
   exit 1
 fi
 
-# brew directory
-brew_prefix="$(brew --prefix)"
-
-# run: replace symbolic links of sha*sum with GNU tools
-if brew list coreutils >/dev/null 2>&1; then
-  for i in 224 256 384 512; do
-    if ! ln -sfnv "${brew_prefix}/bin/gsha${i}sum" "${brew_prefix}/bin/sha${i}sum" 1>/dev/null; then
-      print_err "Create symlink of gsha${i}sum failed."
-      exit 1
-    fi
-  done
-fi
-
 # closing
 print_success "homebrew configuration finished"
 echo
