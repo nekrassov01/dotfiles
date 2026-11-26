@@ -22,8 +22,7 @@ function global:Out-UserModule {
   )
   if (!($force)) {
     if (Test-Path $moduleList) {
-      Write-Error $('{0} already exists.' -f $moduleList)
-      return
+      throw $('{0} already exists.' -f $moduleList)
     }
   }
   Get-UserModule | Out-File -LiteralPath $moduleList -Force
@@ -37,10 +36,9 @@ function global:Test-UserModule {
     [string]$ModuleList = $__Default.Folder.ModuleList
   )
   if (!(Test-Path $moduleList)) {
-    Write-Error $('{0} does not exists.' -f $moduleList)
-    return
+    throw $('{0} does not exist.' -f $moduleList)
   }
-  (Get-UserModule).ForEach{
+  (Get-Content -LiteralPath $moduleList).ForEach{
     $m = $_ -split ':'
     Find-Module -Name $m[0] -RequiredVersion $m[1] -ErrorAction Stop
   }
@@ -55,10 +53,9 @@ function global:Install-UserModule {
     [switch]$Force
   )
   if (!(Test-Path $moduleList)) {
-    Write-Error $('{0} does not exists.' -f $moduleList)
-    return
+    throw $('{0} does not exist.' -f $moduleList)
   }
-  Test-UserModule 1>$null
+  Test-UserModule -ModuleList $moduleList 1>$null
   (Get-Content -LiteralPath $moduleList).ForEach{
     $m = $_ -split ':'
     Install-Module -Name $m[0] -Scope CurrentUser -RequiredVersion $m[1] -SkipPublisherCheck -AllowClobber -AllowPrerelease -Force:$force -Confirm:$false
@@ -74,8 +71,7 @@ function global:Remove-UserModule {
     [switch]$Force
   )
   if (!(Test-Path $moduleList)) {
-    Write-Error $('{0} does not exists.' -f $moduleList)
-    return
+    throw $('{0} does not exist.' -f $moduleList)
   }
   (Get-Content -LiteralPath $moduleList).ForEach{
     $m = $_ -split ':'

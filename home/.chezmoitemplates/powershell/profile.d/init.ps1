@@ -15,7 +15,7 @@ $__Default.Folder = [ordered]@{}
 $__Default.Folder.Documents = [System.IO.Path]::Combine($HOME, 'Documents')
 $__Default.Folder.Downloads = [System.IO.Path]::Combine($HOME, 'Downloads')
 $__Default.Folder.Desktop = [System.IO.Path]::Combine($HOME, 'Desktop')
-$__Default.Folder.ModuleList = [System.IO.Path]::Combine($HOME, '.config', 'dotfiles', 'Pwshfile')
+$__Default.Folder.ModuleList = [System.IO.Path]::Combine($HOME, '.config', 'dotfiles', 'manifests', 'Pwshfile')
 
 if ($IsWindows) {
   $__Default.Folder.Module = "$HOME\Documents\PowerShell\Modules"
