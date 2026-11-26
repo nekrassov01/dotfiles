@@ -8,8 +8,16 @@ dotfiles managed by chezmoi
 
 ```sh
 xcode-select --install
-cd $HOME && sh -c "$(curl -fsLS get.chezmoi.io/lb)" -- init --apply nekrassov01
 ```
+
+Wait for Command Line Tools installation to finish, then run:
+
+```sh
+cd "$HOME" && sh -c "$(curl -fsLS get.chezmoi.io/lb)" -- init --apply nekrassov01
+```
+
+Setup continues after failed steps and prints a final summary. If any step fails,
+`chezmoi apply` returns an error; fix the cause and rerun it.
 
 ## Features
 
