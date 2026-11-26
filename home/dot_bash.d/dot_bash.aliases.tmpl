@@ -42,7 +42,7 @@ setalias() {
 
   # Package manager update
   has brew && alias brewup='brew -v update; brew -v upgrade; brew -v cleanup --prune=all; brew -v doctor'
-  has pwsh && alias pwshup='brew -v upgrade powershell --cask; pwsh -c Optimize-UserModule'
+  has pwsh && alias pwshup='brew -v upgrade powershell; pwsh -c Optimize-UserModule'
   has mise && alias miseup='brew -v upgrade mise; mise upgrade; mise reshim; mise prune; mise cache clear'
   has mise && mise where node@latest &>/dev/null && alias npmup='npm update -g; npm cache clean --force &>/dev/null; npm cache verify; rm -rf ~/.npm' # installed by mise
   alias swup='sudo softwareupdate --install --all'
