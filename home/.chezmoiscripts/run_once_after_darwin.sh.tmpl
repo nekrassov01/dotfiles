@@ -1,13 +1,45 @@
 {{ if eq .chezmoi.os "darwin" -}}
 #!/bin/sh
 
-{{ if eq .chezmoi.arch "arm64" }}export PATH="/opt/homebrew/bin:$PATH"{{ else }}export PATH="$HOME/.homebrew/bin:$PATH"{{ end }}
+set -u
 
-for file in brew shell git mise uv npm pwsh dock defaults restart; do
-  script="$(dirname "$(chezmoi source-path)")/scripts/darwin/$file.sh"
-  if [ -r "$script" ] && [ -f "$script" ];then
-    sh "$script"
+# load: helper
+if ! . "$HOME/.bash.d/.bash.init"; then
+  printf '%s\n' 'ERROR: Load required settings failed.' >&2
+  exit 1
+fi
+
+script_dir={{ joinPath .chezmoi.workingTree "scripts" "darwin" | quote }}
+export PATH="$HOME/.local/bin:{{ if eq .chezmoi.arch "arm64" }}/opt/homebrew/bin{{ else }}$HOME/.homebrew/bin{{ end }}:$PATH"
+
+failed=0
+summary=''
+for step in brew shell git mise uv npm pwsh dock defaults; do
+  script="$script_dir/$step.sh"
+  result_color=bred
+  if [ ! -f "$script" ] || [ ! -r "$script" ]; then
+    result='FAILED (script missing or unreadable)'
+    failed=1
+  elif /bin/sh "$script"; then
+    result=OK
+    result_color=bcyan
+  else
+    result="FAILED (exit $?)"
+    failed=1
   fi
+  summary="${summary}$(printf '%-8s %s%s%s' "$step" "$(color "$result_color")" "$result" "$(color reset)")
+"
 done
-unset script
+
+echo
+print_header "Setup summary"
+printf '%s' "$summary"
+if [ "$failed" -ne 0 ]; then
+  echo
+  print_err "Setup is incomplete. Fix the failures and run chezmoi apply again." >&2
+  exit 1
+fi
+
+# Show all results before offering to restart.
+/bin/sh "$script_dir/restart.sh"
 {{ end }}

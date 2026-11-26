@@ -8,6 +8,11 @@ if ! . "$HOME/.bash.d/.bash.init"; then
   exit 1
 fi
 
+# Run setup commands with a consistent error policy.
+run_pwsh() {
+  pwsh -Command "\$ErrorActionPreference = 'Stop'; $1"
+}
+
 # bundle file path
 bundle_file="${XDG_CONFIG_HOME:-$HOME/.config}/dotfiles/manifests/Pwshfile"
 
@@ -21,7 +26,7 @@ chk pwsh
 print_info "Updating PowerShell"
 
 # run: update
-if ! brew upgrade powershell --cask 1>/dev/null; then
+if ! brew upgrade powershell 1>/dev/null; then
   print_warn "PowerShell update failed."
 fi
 
@@ -33,15 +38,15 @@ fi
 
 # check: trust psgallery if not trusted
 print_info "Enable access to PSGallery"
-pwsh -c "try { Enable-PSGallery *>\$null } catch { throw 'Problem occurred when trusting PSGallery' }"
+run_pwsh 'Enable-PSGallery' 1>/dev/null
 
 # install: pwsh user-selected modules
 print_info "Installing pwsh modules based on $(color green)$bundle_file$(color reset)"
-pwsh -c "try { Install-UserModule -ModuleList $bundle_file *>\$null } catch { throw 'pwsh install failed' }"
+(MODULE_LIST="$bundle_file" run_pwsh "Install-UserModule -ModuleList \$env:MODULE_LIST" 1>/dev/null)
 
 # update: pwsh user-selected modules
 print_info "Updating and cleaning pwsh modules"
-pwsh -c "try { Optimize-UserModule -ModuleList $bundle_file *>\$null } catch { throw 'pwsh install failed' }"
+(MODULE_LIST="$bundle_file" run_pwsh "Optimize-UserModule -ModuleList \$env:MODULE_LIST" 1>/dev/null)
 
 # closing
 print_success "PowerShell configuration finished"

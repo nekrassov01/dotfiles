@@ -1,5 +1,4 @@
 #!/bin/sh
-# shellcheck disable=SC2046
 
 set -eu
 
@@ -19,18 +18,10 @@ print_header "Init: nodejs configuration"
 # required: mise
 chk mise
 
-print_info "Getting mise tools prefix"
-
-# resolve the npm binary managed by mise
-if ! cmd="$(mise which npm)"; then
-  print_err "failed to resolve npm via mise."
-  exit 1
-fi
-
 print_info "Updating npm"
 
 # run: update
-if ! $cmd update --global 1>/dev/null; then
+if ! mise exec -- npm update --global 1>/dev/null; then
   print_warn "npm update failed."
 fi
 
@@ -51,7 +42,7 @@ while IFS= read -r line; do
     ;;
   *)
     print_info "-> $line"
-    if ! "$cmd" install --global "$line" 1>/dev/null; then
+    if ! mise exec -- npm install --global "$line" 1>/dev/null; then
       print_err "$line install failed."
       exit 1
     fi
@@ -61,7 +52,7 @@ done <"$bundle_file"
 
 print_info "Cleaning npm"
 
-if ! ($cmd cache clean --force >/dev/null 2>&1 && $cmd cache verify 1>/dev/null); then
+if ! (mise exec -- npm cache clean --force >/dev/null 2>&1 && mise exec -- npm cache verify 1>/dev/null); then
   print_warn "npm cleanup failed."
 fi
 
