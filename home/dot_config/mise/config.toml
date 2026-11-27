@@ -10,8 +10,7 @@ awscli = "latest"
 go = "latest"
 node = "24"
 uv = "latest"
+"pypi:keepercommander" = "latest"
 
 [task_config]
-includes = [
-  "git::https://github.com/nekrassov01/dotfiles.git//tasks?ref=main",
-]
+includes = ["git::https://github.com/nekrassov01/dotfiles.git//tasks?ref=main"]
