@@ -1,3 +1,4 @@
+{{- $work := promptBoolOnce . "work" "Is this a work device" -}}
 {{- $githubPersonalUsername := promptStringOnce . "github_personal_username" "Set your personal GitHub username" -}}
 {{- $githubPersonalEmail := promptStringOnce . "github_personal_email" "Set your personal GitHub email" -}}
 {{- $githubCompanyUsername := promptStringOnce . "github_company_username" "Set your company GitHub username" -}}
@@ -11,7 +12,7 @@ identity = "~/.config/chezmoi/key"
 recipient = "age1xtpjfgu83g7lkxe33cz72424wpg5a53gn9e4mtxfess7hrcrx3sqld02h5"
 
 [data]
-work = {{ hasPrefix "kawashima" .chezmoi.hostname }}
+work = {{ $work }}
 repodir = {{ joinPath .chezmoi.homeDir "dev" | quote }}
 github_personal_username = {{ $githubPersonalUsername | quote }}
 github_personal_email = {{ $githubPersonalEmail | quote }}
