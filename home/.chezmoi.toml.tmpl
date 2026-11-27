@@ -1,13 +1,13 @@
-{{- $githubPersonalUsername := promptStringOnce . "github_username" "Set your personal GitHub username" -}}
-{{- $githubPersonalEmail := promptStringOnce . "github_email" "Set your personal GitHub email" -}}
-{{- $githubCompanyUsername := promptStringOnce . "github_username" "Set your company GitHub username" -}}
-{{- $githubCompanyEmail := promptStringOnce . "github_email" "Set your company GitHub email" -}}
-{{- $githubCompanyOrganization := promptStringOnce . "github_organization" "Set your company GitHub organization" -}}
+{{- $githubPersonalUsername := promptStringOnce . "github_personal_username" "Set your personal GitHub username" -}}
+{{- $githubPersonalEmail := promptStringOnce . "github_personal_email" "Set your personal GitHub email" -}}
+{{- $githubCompanyUsername := promptStringOnce . "github_company_username" "Set your company GitHub username" -}}
+{{- $githubCompanyEmail := promptStringOnce . "github_company_email" "Set your company GitHub email" -}}
+{{- $githubCompanyOrganization := promptStringOnce . "github_company_organization" "Set your company GitHub organization" -}}
 
 encryption = "age"
 
 [age]
-identity = "~/.config/age/key.txt"
+identity = "~/.config/age/key"
 recipient = "age1xtpjfgu83g7lkxe33cz72424wpg5a53gn9e4mtxfess7hrcrx3sqld02h5"
 
 [data]
