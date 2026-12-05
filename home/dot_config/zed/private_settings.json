@@ -40,6 +40,19 @@
     }
   },
   "line_ending": "prefer_lf",
+  "lsp": {
+    "markdownlint": {
+      "settings": {
+        "MD010": false,
+        "MD013": false,
+        "MD022": false,
+        "MD024": false,
+        "MD033": false,
+        "MD034": false,
+        "MD041": false
+      }
+    }
+  },
   "markdown_preview": {
     "font_size": 20,
     "max_width": 1200
