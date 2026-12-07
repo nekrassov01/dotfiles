@@ -144,6 +144,11 @@ if has go; then
   export GO111MODULE=on
 fi
 
+# load: gotests settings
+if has gotests; then
+  export GOTESTS_TEMPLATE_DIR="$HOME/.config/gotests/templates"
+fi
+
 # load: uv settings
 if has uv; then
   eval "$(uv generate-shell-completion bash)"
