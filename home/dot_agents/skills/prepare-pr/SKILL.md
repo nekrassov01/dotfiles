@@ -1,3 +1,4 @@
+
 ---
 name: prepare-pr
 description: Inspect the current Git branch against its intended base, propose a concise pull request title, fill the repository pull request template with evidence-backed changes and verification, and save the draft under docs/pr without committing or opening the pull request. Use when the user asks to draft, prepare, write, or update a pull request title or description for the current repository.
@@ -22,6 +23,7 @@ Create a reviewer-ready pull request draft from the complete branch diff. Treat 
    - Include every in-scope branch change. Do not make the newest commit stand in for the branch.
 4. Read `.github/PULL_REQUEST_TEMPLATE.md` from the current repository. Preserve its section order and checklist structure; do not maintain a copied template in this skill.
 5. Draft the pull request in English.
+   - When `docs/pr/` already contains drafts, read the oldest one and the most recent one before writing. Match their section structure, sentence style, level of detail, and use of lists and tables. Compare the finished draft against them before reporting.
    - Put the proposed title in an H1 above the template body when the template has no title field.
    - Make the title concise and outcome-oriented. Follow the repository's title convention when one is evident.
    - Use `Summary` for what changed and why, `Changes` for reviewer-oriented implementation groups, `Verification` for commands actually run and their results, and `Notes` only for material constraints, deferred work, or review context.
