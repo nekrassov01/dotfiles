@@ -33,3 +33,5 @@ resize-overlay = never
 keybind = super+c=copy_to_clipboard
 keybind = super+v=paste_from_clipboard
 keybind = global:alt+ctrl+t=toggle_quick_terminal
+
+copy-on-select = clipboard
