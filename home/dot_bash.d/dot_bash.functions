@@ -1,43 +1,67 @@
 #!/usr/bin/env bash
 
 #
+# AI agents
+#
+
+# claude
+claude() {
+  local tmpdir="$HOME/.cache/claude/tmp"
+  (umask 077 && mkdir -p "$tmpdir") || return 1
+  CLAUDE_CODE_TMPDIR="$tmpdir" \
+    TMPDIR="$tmpdir" \
+    TMP="$tmpdir" \
+    TEMP="$tmpdir" \
+    command claude "$@"
+}
+
+# codex
+codex() {
+  local tmpdir="$HOME/.cache/codex/tmp"
+  (umask 077 && mkdir -p "$tmpdir") || return 1
+  TMPDIR="$tmpdir" \
+    TMP="$tmpdir" \
+    TEMP="$tmpdir" \
+    command codex "$@"
+}
+
+#
 # Functions for fzf
 #
 
-
 # fzf search for ghq root; Enter to cd, Ctrl-o to cd and open with the editor
 fzghq() {
-    chk fzf ghq
+  chk fzf ghq
 
-    local root
-    root=$(ghq root)
+  local root
+  root=$(ghq root)
 
-    local cmd
-    if command -v leaf >/dev/null 2>&1; then
-        cmd="leaf --inline ansi:\"\$FZF_PREVIEW_COLUMNS\" \"\$readme\""
-    else
-        cmd="cat \"\$readme\""
-    fi
+  local cmd
+  if command -v leaf >/dev/null 2>&1; then
+    cmd="leaf --inline ansi:\"\$FZF_PREVIEW_COLUMNS\" \"\$readme\""
+  else
+    cmd="cat \"\$readme\""
+  fi
 
-    local out
-    out=$(ghq list | fzf \
-        --expect=ctrl-o \
-        --preview-window=60%:wrap \
-        --preview "readme='$root/{}/README.md'; [ -f \"\$readme\" ] && $cmd")
-    [[ -n "$out" ]] || return
+  local out
+  out=$(ghq list | fzf \
+    --expect=ctrl-o \
+    --preview-window=60%:wrap \
+    --preview "readme='$root/{}/README.md'; [ -f \"\$readme\" ] && $cmd")
+  [[ -n "$out" ]] || return
 
-    local key target
-    key=$(sed -n 1p <<<"$out")
-    target=$(sed -n 2p <<<"$out")
-    [[ -n "$target" ]] || return
+  local key target
+  key=$(sed -n 1p <<<"$out")
+  target=$(sed -n 2p <<<"$out")
+  [[ -n "$target" ]] || return
 
-    local dir="$root/$target"
-    if [[ "$key" == "ctrl-o" ]]; then
-        "$EDITOR" "$dir"
-    else
-        cd "$dir" || return
-    fi
-    clear
+  local dir="$root/$target"
+  if [[ "$key" == "ctrl-o" ]]; then
+    "$EDITOR" "$dir"
+  else
+    cd "$dir" || return
+  fi
+  clear
 }
 
 # Ctrl-g: run fzghq as a normal command so the prompt redraws at the new cwd
@@ -45,53 +69,53 @@ bind '"\C-g": "\C-e\C-u fzghq\n"'
 
 # fzf search for aws cli reference
 fzawscli() {
-    # required: fzf aws
-    chk fzf aws
+  # required: fzf aws
+  chk fzf aws
 
-    local target url url_prefix="https://docs.aws.amazon.com/cli/latest/reference"
+  local target url url_prefix="https://docs.aws.amazon.com/cli/latest/reference"
 
-    if [[ -z "$1" ]]; then
-        target=$(
-            aws help |
-                col -b |
-                sed -n '/AVAILABLE SERVICES/,/SEE ALSO/p' |
-                grep 'o ' |
-                sed s/'o '//g |
-                tr -d ' ' |
-                sed -e /help/d |
-                sort |
-                fzf --preview-window=80% --preview "echo $url_prefix/{}/index.html"
-        )
-        url="$url_prefix/${target}/index.html"
-    else
-        target=$(aws "$1" help |
-            col -b |
-            sed -n '/AVAILABLE COMMANDS/,/()/p' |
-            grep 'o ' |
-            sed 's/o\ //g' |
-            tr -d ' ' |
-            sed -e /help/d |
-            sort |
-            fzf --preview-window=60% --preview "echo $url_prefix/${1}/{}.html")
-        url="$url_prefix/${1}/${target}.html"
-    fi
+  if [[ -z "$1" ]]; then
+    target=$(
+      aws help |
+        col -b |
+        sed -n '/AVAILABLE SERVICES/,/SEE ALSO/p' |
+        grep 'o ' |
+        sed s/'o '//g |
+        tr -d ' ' |
+        sed -e /help/d |
+        sort |
+        fzf --preview-window=80% --preview "echo $url_prefix/{}/index.html"
+    )
+    url="$url_prefix/${target}/index.html"
+  else
+    target=$(aws "$1" help |
+      col -b |
+      sed -n '/AVAILABLE COMMANDS/,/()/p' |
+      grep 'o ' |
+      sed 's/o\ //g' |
+      tr -d ' ' |
+      sed -e /help/d |
+      sort |
+      fzf --preview-window=60% --preview "echo $url_prefix/${1}/{}.html")
+    url="$url_prefix/${1}/${target}.html"
+  fi
 
-    if [[ -n $target ]]; then
-        open "$url"
-    fi
+  if [[ -n $target ]]; then
+    open "$url"
+  fi
 }
 
 # fzf search for aws powershell reference
 fzawspwsh() {
-    # required: fzf pwsh
-    chk fzf pwsh
+  # required: fzf pwsh
+  chk fzf pwsh
 
-    local target url_prefix="https://docs.aws.amazon.com/powershell/latest/reference/items"
-    target=$(pwsh -c "(Get-AWSCmdletName).CmdletName" | fzf --preview "echo $url_prefix/{}.html")
+  local target url_prefix="https://docs.aws.amazon.com/powershell/latest/reference/items"
+  target=$(pwsh -c "(Get-AWSCmdletName).CmdletName" | fzf --preview "echo $url_prefix/{}.html")
 
-    if [[ -n $target ]]; then
-        open "$url_prefix/${target}.html"
-    fi
+  if [[ -n $target ]]; then
+    open "$url_prefix/${target}.html"
+  fi
 }
 
 #

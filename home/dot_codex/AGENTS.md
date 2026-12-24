@@ -7,6 +7,14 @@
 - Read enough related implementation, callers, tests, documentation, and similar code to understand the design and broader impact before deciding what to change.
 - Resolve ambiguities about requirements during planning. Obtain agreement before sacrificing an existing quality to improve another. Once the plan is agreed, proceed within its scope without repeated confirmation.
 
+## Temporary files
+
+- Always use `$TMPDIR` for temporary files and directories.
+- Never use `/tmp` or `/private/tmp`, including as fallback locations.
+- When using `mktemp`, explicitly specify a path under `$TMPDIR`.
+- If `$TMPDIR` is unset, inaccessible, or outside the user's home directory, stop and report the issue.
+- Never request elevated permissions to bypass these restrictions.
+
 ## Language
 
 - Chat: Japanese

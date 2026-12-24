@@ -1,0 +1,85 @@
+{{- /* chezmoi:modify-template */ -}}
+{{- $out := .chezmoi.stdin -}}
+{{- $cfg := fromToml $out -}}
+
+{{- if not $cfg -}}
+  {{- fail "Empty config.toml" -}}
+{{- end -}}
+
+{{- if or (hasKey $cfg "sandbox_mode") (hasKey $cfg "sandbox_workspace_write") -}}
+  {{- fail "Remove legacy sandbox settings first" -}}
+{{- end -}}
+
+{{- $tmp := joinPath .chezmoi.homeDir ".cache" "codex" "tmp" -}}
+{{- $fs := dig "permissions" "restricted" "filesystem" (dict) $cfg -}}
+{{- $path := "~/.cache/codex/tmp" -}}
+{{- if hasKey $fs $tmp }}{{ $path = $tmp }}{{ end -}}
+{{- $nl := ternary "\r\n" "\n" (contains "\r\n" $out) -}}
+
+{{- if not (hasKey $cfg "default_permissions") -}}
+  {{- $out = print "default_permissions = \"restricted\"" $nl $out -}}
+  {{- $_ := set $cfg "default_permissions" "restricted" -}}
+{{- else if ne $cfg.default_permissions "restricted" -}}
+  {{- fail "Conflicting default_permissions" -}}
+{{- end -}}
+
+{{- $tables := list
+  (list "permissions.restricted" (dict "extends" ":workspace"))
+  (list "permissions.restricted.filesystem" (dict ":slash_tmp" "deny" "/private/tmp" "deny" $path "write"))
+  (list "shell_environment_policy.set" (dict "TMPDIR" $tmp "TMP" $tmp "TEMP" $tmp))
+-}}
+
+{{- range $table := $tables -}}
+  {{- $name := first $table -}}
+  {{- $keys := splitList "." $name -}}
+  {{- $current := $cfg -}}
+
+  {{- range $key := $keys -}}
+    {{- if not (hasKey $current $key) -}}
+      {{- $_ := set $current $key (dict) -}}
+    {{- end -}}
+    {{- $current = get $current $key -}}
+  {{- end -}}
+
+  {{- $add := "" -}}
+
+  {{- range $key, $value := last $table -}}
+    {{- if hasKey $current $key -}}
+      {{- if not (deepEqual (get $current $key) $value) -}}
+        {{- fail (printf "Conflict: [%s] %s must be %q" $name $key $value) -}}
+      {{- end -}}
+    {{- else -}}
+      {{- $_ := set $current $key $value -}}
+      {{- $label := ternary $key (printf "%q" $key) (regexMatch "^[a-zA-Z_]+$" $key) -}}
+      {{- $add = printf "%s%s = %q%s" $add $label $value $nl -}}
+    {{- end -}}
+  {{- end -}}
+
+  {{- if $add -}}
+    {{- $header := printf "[%s]" $name -}}
+    {{- $pattern := printf "(?m)^[ \\t]*%s[ \\t]*(#[^\\r\\n]*)?(\\r?\\n|$)" (regexQuoteMeta $header) -}}
+    {{- $match := regexFind $pattern $out -}}
+
+    {{- if $match -}}
+      {{- $indent := regexFind "^[[:blank:]]*" $match -}}
+      {{- if $indent -}}
+        {{- $add = print $indent (replace $nl (print $nl $indent) (trimSuffix $nl $add)) $nl -}}
+      {{- end -}}
+
+      {{- $parts := splitList $match $out -}}
+      {{- if ne (len $parts) 2 -}}
+        {{- fail (print "Ambiguous header: " $header) -}}
+      {{- end -}}
+
+      {{- $out = print (first $parts) $match (ternary "" $nl (hasSuffix "\n" $match)) $add (last $parts) -}}
+    {{- else -}}
+      {{- $out = print $out $nl $header $nl $add -}}
+    {{- end -}}
+  {{- end -}}
+{{- end -}}
+
+{{- if not (deepEqual $cfg (fromToml $out)) -}}
+  {{- fail "Unexpected TOML change" -}}
+{{- end -}}
+
+{{- $out -}}
